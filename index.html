@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+(<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles/styles.css?v=20260917">
+<link rel="stylesheet" href="./styles/styles.css?v=20261214f">
 </head>
 <body>
 
@@ -32,25 +32,47 @@
 <header class="site-header">
   <div class="brand">
     <span class="brand-mark" aria-hidden="true">▦</span>
-    <span class="brand-name">WebSweetWeb QR Gen</span>
+    <span class="brand-name">Free Static QR Code Generator</span>
   </div>
-  <p class="header-tagline">Turn any event into a scannable "Add to Calendar" code.</p>
+  <p class="header-tagline">Create it, Save it, Share it.</p>
 </header>
 
 <main id="main-content">
   <section class="type-selector-card">
-    <div class="field type-field">
-      <label for="qrType">Which type are you wanting to create?</label>
-      <select id="qrType" name="qrType">
-        <option value="event" selected>Event ICS</option>
-        <option value="website">Website</option>
-      </select>
+    <div class="type-grid">
+      <label for="qrType" class="type-label type-label-select">Which type are you wanting to create?</label>
+      <span class="type-label type-label-tagline" id="typeTaglineLabel">What the device does when reading the QR code</span>
+        <select id="qrType" name="qrType" aria-describedby="typeTagline">
+          <option value="event" selected>Event ICS</option>
+          <option value="website">URL ( Website / Store / Social / Payment links )</option>
+          <option value="wifi">Wi-Fi login</option>
+          <option value="contact">Contact card</option>
+          <option value="text">Plain text</option>
+          <option value="email">Email</option>
+          <option value="sms">Text message</option>
+          <option value="phone">Phone call</option>
+          <option value="geo">Map location</option>
+        </select>
+        <p class="type-tagline" id="typeTagline" aria-live="polite">Turn any event into a scannable "Add to Calendar" code.</p>
     </div>
   </section>
 
   <div class="layout">
 
     <section class="form-card" aria-labelledby="form-heading">
+      <fieldset class="format-choice" id="contactFormatGroup" hidden>
+        <legend>Contact card format</legend>
+        <div class="format-options">
+          <label class="format-option">
+            <input type="radio" name="contactFormat" value="vcard" checked>
+            <span><strong>vCard</strong> &ndash; more fields (company, job title, full address)</span>
+          </label>
+          <label class="format-option">
+            <input type="radio" name="contactFormat" value="mecard">
+            <span><strong>MeCard</strong> &ndash; fewer fields, smaller code</span>
+          </label>
+        </div>
+      </fieldset>
       <h1 id="form-heading">Event Details</h1>
       <p class="form-intro" id="formIntro">Fill in your event, then generate a QR code anyone can scan to add it to their calendar.</p>
 
@@ -75,34 +97,34 @@
               <select id="mooseLodgeLocation" name="mooseLodgeLocation" aria-labelledby="locationLabel" hidden>
                 <option value="">Select a lodge…</option>
                 <optgroup label="California &ndash; Bellflower">
-                  <option value="Bellflower Lodge #796, 9320 Alondra Blvd, Bellflower, CA, 90706">Lodge #796 – 9320 Alondra Blvd</option>
+                  <option value="Bellflower Lodge #796, 9320 Alondra Blvd, Bellflower, CA, 90706">Lodge #796 &ndash; 9320 Alondra Blvd</option>
                 </optgroup>
                 <optgroup label="California &ndash; Burbank">
-                  <option value="Burbank Lodge #652, 1901 W Burbank Blvd, Burbank, CA, 91506">Lodge #652 – 1901 W Burbank Blvd</option>
+                  <option value="Burbank Lodge #652, 1901 W Burbank Blvd, Burbank, CA, 91506">Lodge #652 &ndash; 1901 W Burbank Blvd</option>
                 </optgroup>
                 <optgroup label="California &ndash; El Monte">
-                  <option value="El Monte Lodge #1097, 4249 Peck Rd, El Monte, CA, 91732">Lodge #1097 – 4249 Peck Rd</option>
+                  <option value="El Monte Lodge #1097, 4249 Peck Rd, El Monte, CA, 91732">Lodge #1097 &ndash; 4249 Peck Rd</option>
                 </optgroup>
                 <optgroup label="California &ndash; El Segundo">
-                  <option value="Westchester/El Segundo Lodge #1780, 514 W Imperial Ave, El Segundo, CA, 90245">Lodge #1780 – 514 W Imperial Ave</option>
+                  <option value="Westchester/El Segundo Lodge #1780, 514 W Imperial Ave, El Segundo, CA, 90245">Lodge #1780 &ndash; 514 W Imperial Ave</option>
                 </optgroup>
                 <optgroup label="California &ndash; Hawthorne">
-                  <option value="Hawthorne Lodge #1746, 13212 Inglewood Ave, Hawthorne, CA, 90250">Lodge #1746 – 13212 Inglewood Ave</option>
+                  <option value="Hawthorne Lodge #1746, 13212 Inglewood Ave, Hawthorne, CA, 90250">Lodge #1746 &ndash; 13212 Inglewood Ave</option>
                 </optgroup>
                 <optgroup label="California &ndash; Redondo Beach">
-                  <option value="Redondo Beach Lodge #1873, 516 N Pacific Coast Hwy, Redondo Beach, CA, 90277">Lodge #1873 – 516 N Pacific Coast Hwy</option>
+                  <option value="Redondo Beach Lodge #1873, 516 N Pacific Coast Hwy, Redondo Beach, CA, 90277">Lodge #1873 &ndash; 516 N Pacific Coast Hwy</option>
                 </optgroup>
                 <optgroup label="California &ndash; Reseda">
-                  <option value="Reseda Lodge #1738, 17751 Saticoy St, Reseda, CA, 91335">Lodge #1738 – 17751 Saticoy St</option>
+                  <option value="Reseda Lodge #1738, 17751 Saticoy St, Reseda, CA, 91335">Lodge #1738 &ndash; 17751 Saticoy St</option>
                 </optgroup>
                 <optgroup label="California &ndash; Santa Monica">
-                  <option value="Santa Monica Lodge #702, 1600 Ocean Park Blvd, Santa Monica, CA, 90405">Lodge #702 – 1600 Ocean Park Blvd</option>
+                  <option value="Santa Monica Lodge #702, 1600 Ocean Park Blvd, Santa Monica, CA, 90405">Lodge #702 &ndash; 1600 Ocean Park Blvd</option>
                 </optgroup>
                 <optgroup label="California &ndash; Sylmar">
-                  <option value="San Fernando Valley Lodge #1522, 12178 San Fernando Rd, Sylmar, CA, 91342">Lodge #1522 – 12178 San Fernando Rd</option>
+                  <option value="San Fernando Valley Lodge #1522, 12178 San Fernando Rd, Sylmar, CA, 91342">Lodge #1522 &ndash; 12178 San Fernando Rd</option>
                 </optgroup>
                 <optgroup label="California &ndash; Torrance">
-                  <option value="Torrance Lodge #785, 1020 Sartori Ave, Torrance, CA, 90501">Lodge #785 – 1020 Sartori Ave</option>
+                  <option value="Torrance Lodge #785, 1020 Sartori Ave, Torrance, CA, 90501">Lodge #785 &ndash; 1020 Sartori Ave</option>
                 </optgroup>
               </select>
               <p class="field-hint" id="lodgeListHint" hidden>Covers confirmed Moose International lodges in LA County &ndash; not guaranteed exhaustive.</p>
@@ -206,6 +228,181 @@
             <label for="websiteUrl">URL <span class="required" aria-hidden="true">*</span></label>
             <input type="url" id="websiteUrl" name="websiteUrl" maxlength="2000" autocomplete="off" placeholder="https://example.com" aria-describedby="websiteUrlError">
             <p class="field-error" id="websiteUrlError" role="alert"></p>
+            <p class="field-hint">Any web address works: a website, an App Store / Google Play page, a social profile, or a payment link (Venmo, PayPal, Cash App&hellip;).</p>
+          </div>
+        </div>
+
+        <div id="wifiFields" hidden>
+          <div class="field">
+            <label for="wifiSsid">Network Name (SSID) <span class="required" aria-hidden="true">*</span></label>
+            <input type="text" id="wifiSsid" name="wifiSsid" maxlength="32" autocomplete="off" aria-describedby="wifiSsidError">
+            <p class="field-error" id="wifiSsidError" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="wifiSecurity">Security</label>
+            <select id="wifiSecurity" name="wifiSecurity">
+              <option value="WPA" selected>WPA / WPA2 / WPA3 (most networks)</option>
+              <option value="WEP">WEP (older networks)</option>
+              <option value="nopass">None (open network)</option>
+            </select>
+          </div>
+          <div class="field" id="wifiPasswordGroup">
+            <label for="wifiPassword">Password <span class="required" aria-hidden="true">*</span></label>
+            <input type="text" id="wifiPassword" name="wifiPassword" maxlength="63" autocomplete="off" aria-describedby="wifiPasswordError">
+            <p class="field-error" id="wifiPasswordError" role="alert"></p>
+          </div>
+          <div class="field checkbox-field">
+            <input type="checkbox" id="wifiHidden" name="wifiHidden">
+            <label for="wifiHidden">This is a hidden network</label>
+          </div>
+        </div>
+
+        <div id="vcardFields" hidden>
+          <div class="field-row">
+            <div class="field">
+              <label for="vcardFirst">First Name</label>
+              <input type="text" id="vcardFirst" name="vcardFirst" maxlength="100" autocomplete="off" aria-describedby="vcardNameError">
+            </div>
+            <div class="field">
+              <label for="vcardLast">Last Name</label>
+              <input type="text" id="vcardLast" name="vcardLast" maxlength="100" autocomplete="off">
+            </div>
+          </div>
+          <p class="field-error" id="vcardNameError" role="alert"></p>
+          <div class="field-row">
+            <div class="field">
+              <label for="vcardOrg">Company</label>
+              <input type="text" id="vcardOrg" name="vcardOrg" maxlength="100" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="vcardTitle">Job Title</label>
+              <input type="text" id="vcardTitle" name="vcardTitle" maxlength="100" autocomplete="off">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="vcardPhone">Phone</label>
+              <input type="tel" id="vcardPhone" name="vcardPhone" maxlength="40" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="vcardEmail">Email</label>
+              <input type="email" id="vcardEmail" name="vcardEmail" maxlength="200" autocomplete="off" aria-describedby="vcardEmailError">
+              <p class="field-error" id="vcardEmailError" role="alert"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="vcardUrl">Website</label>
+            <input type="url" id="vcardUrl" name="vcardUrl" maxlength="500" autocomplete="off" placeholder="https://example.com">
+          </div>
+          <div class="field">
+            <label for="vcardStreet">Street Address</label>
+            <input type="text" id="vcardStreet" name="vcardStreet" maxlength="200" autocomplete="off">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="vcardCity">City</label>
+              <input type="text" id="vcardCity" name="vcardCity" maxlength="100" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="vcardState">State</label>
+              <input type="text" id="vcardState" name="vcardState" maxlength="100" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="vcardZip">ZIP</label>
+              <input type="text" id="vcardZip" name="vcardZip" maxlength="20" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="vcardCountry">Country</label>
+            <input type="text" id="vcardCountry" name="vcardCountry" maxlength="100" autocomplete="off">
+          </div>
+          <p class="field-hint">Fill in a name or a company &ndash; everything else is optional.</p>
+        </div>
+
+
+        <div id="textFields" hidden>
+          <div class="field">
+            <label for="plainText">Text <span class="required" aria-hidden="true">*</span></label>
+            <textarea id="plainText" name="plainText" rows="5" maxlength="2000" aria-describedby="plainTextError"></textarea>
+            <p class="field-error" id="plainTextError" role="alert"></p>
+          </div>
+        </div>
+
+        <div id="emailFields" hidden>
+          <div class="field">
+            <label for="emailTo">Send To <span class="required" aria-hidden="true">*</span></label>
+            <input type="email" id="emailTo" name="emailTo" maxlength="200" autocomplete="off" placeholder="name@example.com" aria-describedby="emailToError">
+            <p class="field-error" id="emailToError" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="emailSubject">Subject</label>
+            <input type="text" id="emailSubject" name="emailSubject" maxlength="200" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="emailBody">Message</label>
+            <textarea id="emailBody" name="emailBody" rows="4" maxlength="1500"></textarea>
+          </div>
+        </div>
+
+        <div id="smsFields" hidden>
+          <div class="field">
+            <label for="smsNumber">Phone Number <span class="required" aria-hidden="true">*</span></label>
+            <input type="tel" id="smsNumber" name="smsNumber" maxlength="40" autocomplete="off" placeholder="+1 555 123 4567" aria-describedby="smsNumberError">
+            <p class="field-error" id="smsNumberError" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="smsMessage">Message</label>
+            <textarea id="smsMessage" name="smsMessage" rows="4" maxlength="1000"></textarea>
+          </div>
+        </div>
+
+        <div id="phoneFields" hidden>
+          <div class="field">
+            <label for="phoneNumber">Phone Number <span class="required" aria-hidden="true">*</span></label>
+            <input type="tel" id="phoneNumber" name="phoneNumber" maxlength="40" autocomplete="off" placeholder="+1 555 123 4567" aria-describedby="phoneNumberError">
+            <p class="field-error" id="phoneNumberError" role="alert"></p>
+          </div>
+        </div>
+
+        <div id="geoFields" hidden>
+          <div class="field">
+            <label for="geoCoords">Coordinates (latitude, longitude) <span class="required" aria-hidden="true">*</span></label>
+            <input type="text" id="geoCoords" name="geoCoords" maxlength="60" autocomplete="off" placeholder="40.7128, -74.0060" aria-describedby="geoCoordsError">
+            <p class="field-error" id="geoCoordsError" role="alert"></p>
+            <p class="field-hint">In Google Maps, right-click (or long-press) a spot and tap the numbers at the top to copy them.</p>
+          </div>
+        </div>
+
+        <div id="mecardFields" hidden>
+          <div class="field-row">
+            <div class="field">
+              <label for="mecardFirst">First Name</label>
+              <input type="text" id="mecardFirst" name="mecardFirst" maxlength="100" autocomplete="off" aria-describedby="mecardNameError">
+            </div>
+            <div class="field">
+              <label for="mecardLast">Last Name</label>
+              <input type="text" id="mecardLast" name="mecardLast" maxlength="100" autocomplete="off">
+            </div>
+          </div>
+          <p class="field-error" id="mecardNameError" role="alert"></p>
+          <div class="field-row">
+            <div class="field">
+              <label for="mecardPhone">Phone</label>
+              <input type="tel" id="mecardPhone" name="mecardPhone" maxlength="40" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="mecardEmail">Email</label>
+              <input type="email" id="mecardEmail" name="mecardEmail" maxlength="200" autocomplete="off" aria-describedby="mecardEmailError">
+              <p class="field-error" id="mecardEmailError" role="alert"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="mecardUrl">Website</label>
+            <input type="url" id="mecardUrl" name="mecardUrl" maxlength="500" autocomplete="off" placeholder="https://example.com">
+          </div>
+          <div class="field">
+            <label for="mecardAddress">Address</label>
+            <input type="text" id="mecardAddress" name="mecardAddress" maxlength="200" autocomplete="off">
           </div>
         </div>
 
@@ -237,12 +434,12 @@
 </main>
 
 <footer class="site-footer">
-  <p>Everything happens in your browser &ndash; no event details are sent anywhere.</p>
+  <p>Everything happens in your browser &ndash; nothing you enter is sent anywhere.</p>
   <p>&copy; 2026 William, <a href="https://websweetweb.us">websweetweb.us</a></p>
 </footer>
 
-<script src="./scripts/nav.js?v=20260917"></script>
-<script src="./scripts/qrcode.js?v=20260917"></script>
-<script src="./scripts/scripts.js?v=20260917"></script>
+<script src="./scripts/nav.js?v=20261214f"></script>
+<script src="./scripts/qrcode.js?v=20261214f"></script>
+<script src="./scripts/scripts.js?v=20261214f"></script>
 </body>
 </html>

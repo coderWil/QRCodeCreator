@@ -257,8 +257,48 @@ main {
   margin-bottom: 1.5rem;
 }
 
-.type-field {
-  max-width: 320px;
+/* Two columns: each label sits on the same line, with the selector and the
+   "what the device does" text lined up beneath them. Stacks on narrow screens. */
+.type-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 420px) 1fr;
+  grid-template-areas:
+    "type-label tagline-label"
+    "type-select tagline";
+  gap: 0.4rem 1.5rem;
+  align-items: center;
+}
+
+.type-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  align-self: end;
+}
+
+.type-label-select { grid-area: type-label; }
+.type-label-tagline { grid-area: tagline-label; }
+.type-grid select { grid-area: type-select; }
+
+.type-tagline {
+  grid-area: tagline;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 600px) {
+  .type-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "type-label"
+      "type-select"
+      "tagline-label"
+      "tagline";
+  }
+
+  .type-label-tagline {
+    margin-top: 0.6rem;
+  }
 }
 
 .layout {
@@ -299,7 +339,8 @@ main {
 
 .tab-list {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
   border-bottom: 1px solid var(--border);
   margin-bottom: 1.25rem;
 }
@@ -326,14 +367,6 @@ main {
   border-bottom-color: var(--primary);
 }
 
-/* Each tab panel's own last paragraph isn't really the card's last element
-   (the "Built by WebSweetWeb" line follows both panels) -- .content-card
-   p:last-child above would otherwise strip its bottom margin too, since
-   :last-child only checks position among its own parent's children. */
-.tab-panel p:last-child {
-  margin-bottom: 1rem;
-}
-
 .content-card a {
   color: var(--primary);
 }
@@ -341,6 +374,40 @@ main {
 .result-card {
   position: sticky;
   top: 1.5rem;
+}
+
+.format-choice {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem 0.85rem;
+  margin: 0 0 1.25rem;
+}
+
+.format-choice legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0 0.35rem;
+}
+
+.format-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.format-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.format-option input[type="radio"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--primary);
 }
 
 .form-card h1 {
@@ -473,6 +540,10 @@ input[aria-invalid="true"] {
   gap: 1.25rem;
   align-items: flex-end;
   flex-wrap: wrap;
+}
+
+.field-row > .field {
+  flex: 1 1 160px;
 }
 
 .field-row .location-field {

@@ -1,6 +1,11 @@
-// Event QR Code Creator
+// Free Static QR Code Generator
 //
-// Builds an RFC 5545 iCalendar (.ics) VEVENT from the form, encodes it as
+// Each type in the #qrType selector (see TYPES below) builds a plain-text
+// payload that phone cameras recognize: a URL, WIFI:, vCard, MECARD:,
+// mailto:, SMSTO:, tel:, geo: or iCalendar text. Everything runs in the
+// browser; nothing is sent to a server.
+//
+// For events: builds an RFC 5545 iCalendar (.ics) VEVENT from the form, encodes it as
 // the payload of a QR code, and renders that QR code as inline SVG. Phone
 // camera apps that recognize VCALENDAR/VEVENT text in a scanned QR code
 // (iOS Camera, most Android scanners) offer an "Add to Calendar" action
@@ -18,10 +23,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
   var form = document.getElementById('eventForm');
   var qrTypeSelect = document.getElementById('qrType');
-  var eventFields = document.getElementById('eventFields');
-  var websiteFields = document.getElementById('websiteFields');
-  var websiteUrlInput = document.getElementById('websiteUrl');
-  var websiteUrlError = document.getElementById('websiteUrlError');
+  var typeTagline = document.getElementById('typeTagline');
   var formHeading = document.getElementById('form-heading');
   var formIntro = document.getElementById('formIntro');
   var resultCaption = document.getElementById('resultCaption');
@@ -72,47 +74,166 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
     mooseLodgeSelection: 'eventQrCreator.mooseLodgeSelection'
   };
 
-  var TYPE_COPY = {
+  // One entry per option in the #qrType selector. Each type owns a fields
+  // container (#<key>Fields) and a build() that validates its inputs and
+  // returns the text to encode, or null after showing field errors. The
+  // generate button, result panel and download are shared by all types.
+  var TYPES = {
     event: {
+      tagline: 'Turn any event into a scannable "Add to Calendar" code.',
       heading: 'Event Details',
       intro: 'Fill in your event, then generate a QR code anyone can scan to add it to their calendar.',
-      caption: 'Scan with a phone camera to add this event to your calendar.'
+      caption: 'Scan with a phone camera to add this event to your calendar.',
+      tooLong: 'This event’s details are too long to fit in a QR code. Try shortening the description.',
+      build: buildEvent
     },
     website: {
-      heading: 'Website Details',
-      intro: 'Enter a URL, then generate a QR code anyone can scan to open it in their browser.',
-      caption: 'Scan with a phone camera to open this website.'
+      tagline: "Turn any website into a scannable 'browse to' code.",
+      heading: 'URL Details',
+      intro: 'Enter a website, store, social or payment link, then generate a QR code anyone can scan to open it.',
+      caption: 'Scan with a phone camera to open this link.',
+      tooLong: 'This URL is too long to fit in a QR code.',
+      build: buildWebsite
+    },
+    wifi: {
+      tagline: 'Offers to join the network.',
+      heading: 'Wi-Fi Details',
+      intro: 'Enter your network details, then generate a QR code guests can scan to join without typing the password.',
+      caption: 'Scan with a phone camera to join this Wi-Fi network.',
+      build: buildWifi
+    },
+    vcard: {
+      tagline: 'Offers to save the contact.',
+      heading: 'Contact Details',
+      intro: 'Fill in the contact, then generate a QR code anyone can scan to save it to their phone.',
+      caption: 'Scan with a phone camera to save this contact.',
+      tooLong: 'This contact is too long to fit in a QR code. Try leaving out some fields.',
+      build: buildVcard
+    },
+    text: {
+      tagline: 'Shows the text.',
+      heading: 'Text Details',
+      intro: 'Type any text, then generate a QR code that shows it when scanned.',
+      caption: 'Scan with a phone camera to read this text.',
+      tooLong: 'This text is too long to fit in a QR code. Try shortening it.',
+      build: buildText
+    },
+    email: {
+      tagline: 'Opens a new email, already filled in.',
+      heading: 'Email Details',
+      intro: 'Fill in the email, then generate a QR code that opens it ready to send.',
+      caption: 'Scan with a phone camera to start this email.',
+      tooLong: 'This email is too long to fit in a QR code. Try shortening the message.',
+      build: buildEmail
+    },
+    sms: {
+      tagline: 'Opens a new text, already filled in.',
+      heading: 'Text Message Details',
+      intro: 'Fill in the number and message, then generate a QR code that opens the text ready to send.',
+      caption: 'Scan with a phone camera to start this text message.',
+      tooLong: 'This message is too long to fit in a QR code. Try shortening it.',
+      build: buildSms
+    },
+    phone: {
+      tagline: 'Opens the dialer.',
+      heading: 'Phone Details',
+      intro: 'Enter a phone number, then generate a QR code that opens the dialer ready to call.',
+      caption: 'Scan with a phone camera to call this number.',
+      build: buildPhone
+    },
+    geo: {
+      tagline: 'Opens the maps app.',
+      heading: 'Location Details',
+      intro: 'Enter the coordinates of a place, then generate a QR code that opens it in a maps app.',
+      caption: 'Scan with a phone camera to open this location in a maps app.',
+      build: buildGeo
+    },
+    mecard: {
+      tagline: 'Offers to save the contact. Same as vCard, but shorter so the code is smaller.',
+      heading: 'Contact Details',
+      intro: 'Fill in the contact, then generate a compact QR code anyone can scan to save it to their phone.',
+      caption: 'Scan with a phone camera to save this contact.',
+      tooLong: 'This contact is too long to fit in a QR code. Try leaving out some fields.',
+      build: buildMecard
     }
   };
+
+  var wifiSecuritySelect = document.getElementById('wifiSecurity');
+  var wifiPasswordGroup = document.getElementById('wifiPasswordGroup');
 
   populateMinutes(startMinuteSelect);
   populateMinutes(endMinuteSelect);
   restoreSavedLocation();
-  setQrTypeMode(qrTypeSelect.value);
-
   qrTypeSelect.addEventListener('change', function () {
-    setQrTypeMode(qrTypeSelect.value);
+    setQrTypeMode(currentType());
   });
 
-  // Swaps the form between the Event ICS fields and the single Website URL
-  // field based on the top-of-page type selector. Both share the same
-  // generate button and result panel &ndash; only the fields collected and the
-  // payload built from them differ.
-  function setQrTypeMode(type) {
-    var isWebsite = type === 'website';
-    eventFields.hidden = isWebsite;
-    websiteFields.hidden = !isWebsite;
+  // "Contact card" in the selector is one option backed by two TYPES
+  // entries (vcard / mecard); these radios pick which one is live.
+  var contactFormatGroup = document.getElementById('contactFormatGroup');
+  var contactFormatRadios = document.querySelectorAll('input[name="contactFormat"]');
+  for (var r = 0; r < contactFormatRadios.length; r++) {
+    contactFormatRadios[r].addEventListener('change', function () {
+      var to = contactFormat();
+      copyContactFields(to === 'vcard' ? 'mecard' : 'vcard', to);
+      setQrTypeMode(to);
+    });
+  }
 
-    var copy = TYPE_COPY[isWebsite ? 'website' : 'event'];
+  setQrTypeMode(currentType());
+
+  function contactFormat() {
+    var checked = document.querySelector('input[name="contactFormat"]:checked');
+    return checked && checked.value === 'mecard' ? 'mecard' : 'vcard';
+  }
+
+  // Carries the fields both formats share across a format switch so the
+  // user doesn't have to retype them. Only fills fields that are empty.
+  function copyContactFields(from, to) {
+    ['First', 'Last', 'Phone', 'Email', 'Url'].forEach(function (name) {
+      var src = document.getElementById(from + name);
+      var dest = document.getElementById(to + name);
+      if (src.value && !dest.value) dest.value = src.value;
+    });
+  }
+
+  wifiSecuritySelect.addEventListener('change', updateWifiPasswordVisibility);
+  updateWifiPasswordVisibility();
+
+  function updateWifiPasswordVisibility() {
+    wifiPasswordGroup.hidden = wifiSecuritySelect.value === 'nopass';
+  }
+
+  function currentType() {
+    var value = qrTypeSelect.value;
+    if (value === 'contact') return contactFormat();
+    return TYPES[value] ? value : 'event';
+  }
+
+  // Shows only the selected type's fields and swaps the headings and
+  // captions to match.
+  function setQrTypeMode(type) {
+    var key = TYPES[type] ? type : 'event';
+    Object.keys(TYPES).forEach(function (k) {
+      document.getElementById(k + 'Fields').hidden = k !== key;
+    });
+    contactFormatGroup.hidden = key !== 'vcard' && key !== 'mecard';
+
+    var copy = TYPES[key];
+    typeTagline.textContent = copy.tagline;
     formHeading.textContent = copy.heading;
     formIntro.textContent = copy.intro;
     resultCaption.textContent = copy.caption;
 
+    clearAllErrors();
+  }
+
+  function clearAllErrors() {
     formError.textContent = '';
-    clearFieldError(websiteUrlInput, websiteUrlError);
-    clearFieldError(titleInput, eventTitleError);
-    clearFieldError(startDateInput, startDateError);
-    clearFieldError(endDateInput, endDateError);
+    var errors = form.querySelectorAll('.field-error');
+    for (var i = 0; i < errors.length; i++) errors[i].textContent = '';
+    var invalid = form.querySelectorAll('[aria-invalid]');
+    for (var j = 0; j < invalid.length; j++) invalid[j].removeAttribute('aria-invalid');
   }
 
   allDayCheckbox.addEventListener('change', function () {
@@ -208,50 +329,289 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
   }
 
   function handleSubmit() {
-    if (qrTypeSelect.value === 'website') {
-      handleWebsiteSubmit();
-    } else {
-      handleEventSubmit();
+    var type = TYPES[currentType()];
+    clearAllErrors();
+
+    var result = type.build();
+    if (!result) return;
+
+    try {
+      renderQrCode(result.payload, result.alt, result.title);
+      currentFileSlug = slugify(result.slug);
+    } catch (err) {
+      formError.textContent = type.tooLong || 'This is too long to fit in a QR code.';
     }
   }
 
-  function handleWebsiteSubmit() {
-    clearFieldError(websiteUrlInput, websiteUrlError);
-    formError.textContent = '';
+  // ---------------------------------------------------------------
+  // Payload builders, one per type. Each returns
+  // { payload, alt, title, slug } or null after showing errors.
+  // ---------------------------------------------------------------
 
-    var rawUrl = websiteUrlInput.value.trim();
+  function val(id) {
+    return document.getElementById(id).value.trim();
+  }
 
-    if (!rawUrl) {
-      showFieldError(websiteUrlInput, websiteUrlError, 'A URL is required.');
-      return;
-    }
+  function fieldError(inputId, errorId, message) {
+    showFieldError(document.getElementById(inputId), document.getElementById(errorId), message);
+  }
 
-    // A bare "example.com" is a common thing to type here but isn't a valid
-    // absolute URL (and most scanners won't treat it as a link) without a
-    // scheme, so assume https:// when the user left one off.
-    var url = /^[a-z][a-z0-9+.-]*:/i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
-
+  // A bare "example.com" is a common thing to type but isn't a valid
+  // absolute URL (and most scanners won't treat it as a link) without a
+  // scheme, so assume https:// when the user left one off.
+  function normalizeUrl(raw) {
+    var url = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'https://' + raw;
     try {
       new URL(url);
+      return url;
     } catch (err) {
-      showFieldError(websiteUrlInput, websiteUrlError, 'Enter a valid website address.');
-      return;
-    }
-
-    try {
-      renderQrCode(url, 'QR code that opens ' + url + ' when scanned', 'Open website: ' + url);
-      currentFileSlug = slugify(url.replace(/^https?:\/\//i, ''));
-    } catch (err) {
-      formError.textContent = 'This URL is too long to fit in a QR code.';
+      return null;
     }
   }
 
-  function handleEventSubmit() {
-    clearFieldError(titleInput, eventTitleError);
-    clearFieldError(startDateInput, startDateError);
-    clearFieldError(endDateInput, endDateError);
-    formError.textContent = '';
+  function isValidEmail(str) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str);
+  }
 
+  // Keeps digits and a leading +, dropping spaces, dashes and brackets.
+  function cleanPhone(raw) {
+    var digits = raw.replace(/[^\d]/g, '');
+    return (/^\s*\+/.test(raw) ? '+' : '') + digits;
+  }
+
+  function urlResult(inputId, errorId, label) {
+    var raw = val(inputId);
+    if (!raw) {
+      fieldError(inputId, errorId, 'A ' + label + ' is required.');
+      return null;
+    }
+    var url = normalizeUrl(raw);
+    if (!url) {
+      fieldError(inputId, errorId, 'Enter a valid ' + label + '.');
+      return null;
+    }
+    return {
+      payload: url,
+      alt: 'QR code that opens ' + url + ' when scanned',
+      title: 'Open: ' + url,
+      slug: url.replace(/^https?:\/\//i, '')
+    };
+  }
+
+  function buildWebsite() {
+    return urlResult('websiteUrl', 'websiteUrlError', 'web address');
+  }
+
+  // Wi-Fi network config format (originally from ZXing, now read natively by
+  // iOS and Android cameras): WIFI:T:<auth>;S:<ssid>;P:<password>;H:true;;
+  // Special characters \ ; , : " in values are backslash-escaped.
+  function escapeWifi(str) {
+    return String(str).replace(/([\\;,:"])/g, '\\$1');
+  }
+
+  function buildWifi() {
+    var ssid = document.getElementById('wifiSsid').value;
+    var security = wifiSecuritySelect.value;
+    var password = document.getElementById('wifiPassword').value;
+    var hiddenNet = document.getElementById('wifiHidden').checked;
+    var ok = true;
+
+    if (!ssid.trim()) {
+      fieldError('wifiSsid', 'wifiSsidError', 'The network name is required.');
+      ok = false;
+    }
+    if (security !== 'nopass' && !password) {
+      fieldError('wifiPassword', 'wifiPasswordError', 'The password is required for a secured network.');
+      ok = false;
+    }
+    if (!ok) return null;
+
+    var payload = 'WIFI:T:' + security + ';S:' + escapeWifi(ssid) + ';';
+    if (security !== 'nopass') payload += 'P:' + escapeWifi(password) + ';';
+    if (hiddenNet) payload += 'H:true;';
+    payload += ';';
+
+    return {
+      payload: payload,
+      alt: 'QR code that joins the Wi-Fi network ' + ssid + ' when scanned',
+      title: 'Join Wi-Fi: ' + ssid,
+      slug: 'wifi-' + ssid
+    };
+  }
+
+  // vCard 3.0 (RFC 2426). Text values use the same escaping and line
+  // folding rules as iCalendar, so the ICS helpers are reused.
+  function buildVcard() {
+    var first = val('vcardFirst');
+    var last = val('vcardLast');
+    var org = val('vcardOrg');
+    var email = val('vcardEmail');
+    var ok = true;
+
+    if (!first && !last && !org) {
+      fieldError('vcardFirst', 'vcardNameError', 'Enter a name or a company.');
+      ok = false;
+    }
+    if (email && !isValidEmail(email)) {
+      fieldError('vcardEmail', 'vcardEmailError', 'Enter a valid email address.');
+      ok = false;
+    }
+    if (!ok) return null;
+
+    var fullName = [first, last].filter(Boolean).join(' ') || org;
+    var e = escapeIcsText;
+    var lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+    lines.push('N:' + e(last) + ';' + e(first) + ';;;');
+    lines.push('FN:' + e(fullName));
+    if (org) lines.push('ORG:' + e(org));
+    if (val('vcardTitle')) lines.push('TITLE:' + e(val('vcardTitle')));
+    if (val('vcardPhone')) lines.push('TEL;TYPE=CELL:' + cleanPhone(val('vcardPhone')));
+    if (email) lines.push('EMAIL:' + e(email));
+    var site = val('vcardUrl') && normalizeUrl(val('vcardUrl'));
+    if (site) lines.push('URL:' + site);
+
+    var adr = [val('vcardStreet'), val('vcardCity'), val('vcardState'), val('vcardZip'), val('vcardCountry')];
+    if (adr.some(Boolean)) {
+      lines.push('ADR;TYPE=WORK:;;' + adr.map(e).join(';'));
+    }
+    lines.push('END:VCARD');
+
+    return {
+      payload: lines.map(foldIcsLine).join('\r\n') + '\r\n',
+      alt: 'QR code that saves the contact ' + fullName + ' when scanned',
+      title: 'Save contact: ' + fullName,
+      slug: fullName
+    };
+  }
+
+  // MeCard (NTT Docomo): MECARD:N:Last,First;TEL:...;EMAIL:...;;
+  // Special characters \ ; , : in values are backslash-escaped.
+  function escapeMecard(str) {
+    return String(str).replace(/([\\;,:])/g, '\\$1');
+  }
+
+  function buildMecard() {
+    var first = val('mecardFirst');
+    var last = val('mecardLast');
+    var email = val('mecardEmail');
+    var ok = true;
+
+    if (!first && !last) {
+      fieldError('mecardFirst', 'mecardNameError', 'Enter a name.');
+      ok = false;
+    }
+    if (email && !isValidEmail(email)) {
+      fieldError('mecardEmail', 'mecardEmailError', 'Enter a valid email address.');
+      ok = false;
+    }
+    if (!ok) return null;
+
+    var name = last && first ? escapeMecard(last) + ',' + escapeMecard(first) : escapeMecard(last || first);
+    var payload = 'MECARD:N:' + name + ';';
+    if (val('mecardPhone')) payload += 'TEL:' + cleanPhone(val('mecardPhone')) + ';';
+    if (email) payload += 'EMAIL:' + escapeMecard(email) + ';';
+    var site = val('mecardUrl') && normalizeUrl(val('mecardUrl'));
+    if (site) payload += 'URL:' + escapeMecard(site) + ';';
+    if (val('mecardAddress')) payload += 'ADR:' + escapeMecard(val('mecardAddress')) + ';';
+    payload += ';';
+
+    var fullName = [first, last].filter(Boolean).join(' ');
+    return {
+      payload: payload,
+      alt: 'QR code that saves the contact ' + fullName + ' when scanned',
+      title: 'Save contact: ' + fullName,
+      slug: fullName
+    };
+  }
+
+  function buildText() {
+    var text = document.getElementById('plainText').value;
+    if (!text.trim()) {
+      fieldError('plainText', 'plainTextError', 'Enter some text.');
+      return null;
+    }
+    return {
+      payload: text,
+      alt: 'QR code containing text',
+      title: 'Text: ' + text.slice(0, 60),
+      slug: 'text-' + text.slice(0, 30)
+    };
+  }
+
+  function buildEmail() {
+    var to = val('emailTo');
+    if (!to) {
+      fieldError('emailTo', 'emailToError', 'An email address is required.');
+      return null;
+    }
+    if (!isValidEmail(to)) {
+      fieldError('emailTo', 'emailToError', 'Enter a valid email address.');
+      return null;
+    }
+
+    var params = [];
+    var subject = val('emailSubject');
+    var body = document.getElementById('emailBody').value.trim();
+    if (subject) params.push('subject=' + encodeURIComponent(subject));
+    if (body) params.push('body=' + encodeURIComponent(body));
+
+    return {
+      payload: 'mailto:' + to + (params.length ? '?' + params.join('&') : ''),
+      alt: 'QR code that starts an email to ' + to + ' when scanned',
+      title: 'Email: ' + to,
+      slug: 'email-' + to
+    };
+  }
+
+  function phoneResult(inputId, errorId) {
+    var number = cleanPhone(val(inputId));
+    if (number.replace('+', '').length < 3) {
+      fieldError(inputId, errorId, 'Enter a valid phone number.');
+      return null;
+    }
+    return number;
+  }
+
+  function buildSms() {
+    var number = phoneResult('smsNumber', 'smsNumberError');
+    if (!number) return null;
+    var message = document.getElementById('smsMessage').value.trim();
+    return {
+      payload: 'SMSTO:' + number + ':' + message,
+      alt: 'QR code that starts a text message to ' + number + ' when scanned',
+      title: 'Text message: ' + number,
+      slug: 'sms-' + number
+    };
+  }
+
+  function buildPhone() {
+    var number = phoneResult('phoneNumber', 'phoneNumberError');
+    if (!number) return null;
+    return {
+      payload: 'tel:' + number,
+      alt: 'QR code that calls ' + number + ' when scanned',
+      title: 'Call: ' + number,
+      slug: 'call-' + number
+    };
+  }
+
+  function buildGeo() {
+    var match = val('geoCoords').match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/);
+    var lat = match && parseFloat(match[1]);
+    var lng = match && parseFloat(match[2]);
+    if (!match || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      fieldError('geoCoords', 'geoCoordsError', 'Enter latitude and longitude, like 40.7128, -74.0060.');
+      return null;
+    }
+    return {
+      payload: 'geo:' + lat + ',' + lng,
+      alt: 'QR code that opens the location ' + lat + ', ' + lng + ' in a maps app when scanned',
+      title: 'Map location: ' + lat + ', ' + lng,
+      slug: 'location-' + lat + '-' + lng
+    };
+  }
+
+  function buildEvent() {
     var title = titleInput.value.trim();
     var isMooseLodgeEvent = mooseLodgeToggle.getAttribute('aria-checked') === 'true';
     var location = (isMooseLodgeEvent ? mooseLodgeSelect.value : locationInput.value).trim();
@@ -305,7 +665,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
     }
 
     if (hasError) {
-      return;
+      return null;
     }
 
     var evt = {
@@ -322,14 +682,12 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
       isMooseLodgeEvent: isMooseLodgeEvent
     };
 
-    var icsText = buildIcs(evt);
-
-    try {
-      renderQrCode(icsText, 'QR code that adds "' + title + '" to your calendar when scanned', 'Add to calendar: ' + title);
-      currentFileSlug = slugify(title);
-    } catch (err) {
-      formError.textContent = 'This event’s details are too long to fit in a QR code. Try shortening the description.';
-    }
+    return {
+      payload: buildIcs(evt),
+      alt: 'QR code that adds "' + title + '" to your calendar when scanned',
+      title: 'Add to calendar: ' + title,
+      slug: title
+    };
   }
 
   function renderQrCode(payload, altText, titleText) {
@@ -530,7 +888,7 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
   }
 
   function slugify(str) {
-    return str.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'event';
+    return str.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'my';
   }
 
   // Re-triggers a CSS animation class even if it's already present (e.g. the
@@ -549,10 +907,5 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
   function showFieldError(input, errorEl, message) {
     errorEl.textContent = message;
     input.setAttribute('aria-invalid', 'true');
-  }
-
-  function clearFieldError(input, errorEl) {
-    errorEl.textContent = '';
-    input.removeAttribute('aria-invalid');
   }
 })();

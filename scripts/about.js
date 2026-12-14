@@ -1,5 +1,5 @@
-// About page: switches between the Event ICS and Website explanations via
-// a standard two-tab pattern (roving tabindex, arrow-key navigation).
+// About page: switches between the per-QR-type explanations via a standard
+// tab pattern (roving tabindex, arrow-key navigation).
 // Scoped to about.html &ndash; the tab markup doesn't exist elsewhere.
 (function () {
   'use strict';

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles/styles.css?v=20260917">
+<link rel="stylesheet" href="./styles/styles.css?v=20261214f">
 </head>
 <body>
 
@@ -38,23 +38,66 @@
 
     <div class="tab-list" role="tablist" aria-label="QR code type">
       <button type="button" class="tab-button" id="eventTab" role="tab" aria-selected="true" aria-controls="eventPanel">Event ICS</button>
-      <button type="button" class="tab-button" id="websiteTab" role="tab" aria-selected="false" aria-controls="websitePanel" tabindex="-1">Website</button>
+      <button type="button" class="tab-button" id="websiteTab" role="tab" aria-selected="false" aria-controls="websitePanel" tabindex="-1">URL</button>
+      <button type="button" class="tab-button" id="wifiTab" role="tab" aria-selected="false" aria-controls="wifiPanel" tabindex="-1">Wi-Fi</button>
+      <button type="button" class="tab-button" id="contactTab" role="tab" aria-selected="false" aria-controls="contactPanel" tabindex="-1">Contact Card</button>
+      <button type="button" class="tab-button" id="textTab" role="tab" aria-selected="false" aria-controls="textPanel" tabindex="-1">Plain Text</button>
+      <button type="button" class="tab-button" id="emailTab" role="tab" aria-selected="false" aria-controls="emailPanel" tabindex="-1">Email</button>
+      <button type="button" class="tab-button" id="smsTab" role="tab" aria-selected="false" aria-controls="smsPanel" tabindex="-1">Text Message</button>
+      <button type="button" class="tab-button" id="phoneTab" role="tab" aria-selected="false" aria-controls="phonePanel" tabindex="-1">Phone Call</button>
+      <button type="button" class="tab-button" id="geoTab" role="tab" aria-selected="false" aria-controls="geoPanel" tabindex="-1">Map Location</button>
     </div>
 
     <div class="tab-panel" id="eventPanel" role="tabpanel" aria-labelledby="eventTab" tabindex="0">
       <p>Event QR Code Creator is a free tool for turning event details into a QR code that adds the event straight to a calendar app when scanned &ndash; no app, sign-up, or account required.</p>
-      <p>Fill in a title, location, and start/end time, and it builds a standard iCalendar (.ics) event and encodes it directly into the QR code. Point a phone camera at it, and most phones offer an "Add to Calendar" action right away.</p>
+      <p>Fill in a title, location, and start/end time, and it builds a standard iCalendar (.ics) event and encodes it directly into the QR code. Point the camera of a phone (or other device) at it, and most phones offer an "Add to Calendar" action right away.</p>
       <p>Everything runs in your browser. Event details are never sent to a server. Event Location is remembered between visits using your browser's local storage, so it's already filled in next time &ndash; that value stays on your device too and is never sent anywhere.</p>
     </div>
 
     <div class="tab-panel" id="websitePanel" role="tabpanel" aria-labelledby="websiteTab" tabindex="0" hidden>
-      <p>Website mode skips calendars entirely &ndash; it encodes the URL you type directly into the QR code, so the code itself is the link, nothing more.</p>
+      <p>URL mode encodes the web address you type directly into the QR code, so the code itself is the link, nothing more. That works the same for a website, an App Store or Google Play page, a social profile, or a payment link like Venmo or PayPal: the phone (or other device) opens it in the matching app if one is installed, or in the browser if not.</p>
       <p>That makes it a <strong>static</strong> QR code. A "dynamic" QR service instead points the code at a short link on its own server and only redirects you from there to the real destination &ndash; which means that server can change where you land, track every scan, or shut the link off later, all without reprinting the code.</p>
       <p>A static code has none of that in between. Scanning it sends a phone straight to the exact URL you entered &ndash; no intermediary, no forwarding hop. No one else sees when or how often it gets scanned, and no one but you can ever redirect or disable it, because there's no service in the middle to do so.</p>
       <p>The tradeoff: since the URL is baked into the pattern itself, changing the destination later means generating a new code.</p>
     </div>
 
-    <p>Built by WebSweetWeb.</p>
+    <div class="tab-panel" id="wifiPanel" role="tabpanel" aria-labelledby="wifiTab" tabindex="0" hidden>
+      <p>Wi-Fi mode encodes your network name, security type, and password into the standard Wi-Fi QR format. Scan it with an iPhone or Android camera and the phone (or other device) offers to join the network &ndash; no reading a password off a sticker and typing it in.</p>
+      <p>Be clear about what that means, though: the password is stored in the code as plain text. Anyone who scans it, or takes a photo of it, can read the password. Only put it somewhere you'd be comfortable writing the password down in plain sight &ndash; a guest network is a better fit than your main one.</p>
+      <p>The password is never sent anywhere while you make the code; it's built entirely in your browser. And since the code is static, changing your Wi-Fi password means making a new code.</p>
+    </div>
+
+    <div class="tab-panel" id="contactPanel" role="tabpanel" aria-labelledby="contactTab" tabindex="0" hidden>
+      <p>Contact Card mode puts your contact details into the code, and scanning it offers to save you as a new contact &ndash; handy on business cards, name badges, or a table sign.</p>
+      <p>You can pick one of two formats. <strong>vCard</strong> is the widely supported standard and holds more: company, job title, and a full address. <strong>MeCard</strong> holds less (name, phone, email, website, and a one-line address), but it's shorter, so the code has fewer, bigger squares and scans more easily when printed small. If you're not sure, vCard is the safer choice.</p>
+      <p>Everything you enter goes into the code itself, so it's readable by anyone who scans it &ndash; only include what you'd hand out on a paper card. And if your number or email changes, the printed code won't; you'll need a new one.</p>
+    </div>
+
+    <div class="tab-panel" id="textPanel" role="tabpanel" aria-labelledby="textTab" tabindex="0" hidden>
+      <p>Plain Text mode is the simplest one: whatever you type is what the code holds. Scanning it just shows the text &ndash; the phone (or other device) doesn't open, save, or send anything.</p>
+      <p>It's useful for short notes, instructions, serial numbers, or a message on a gift tag. Some camera apps show only a short preview and offer to search the web for it, so keep it brief if you can &ndash; longer text also makes the code denser and harder to scan.</p>
+      <p>Great for scavenger hunts!</p>
+    </div>
+
+    <div class="tab-panel" id="emailPanel" role="tabpanel" aria-labelledby="emailTab" tabindex="0" hidden>
+      <p>Email mode builds a standard "mailto" link with the address, and optionally a subject and message, already filled in. Scanning it opens a new email in the phone's (or other device's) mail app.</p>
+      <p>Nothing is sent automatically. The person scanning sees the draft and can change it, send it, or throw it away &ndash; it's their choice. If their phone has no mail app set up, the code may not do much for them.</p>
+    </div>
+
+    <div class="tab-panel" id="smsPanel" role="tabpanel" aria-labelledby="smsTab" tabindex="0" hidden>
+      <p>Text Message mode opens the phone's (or other device's) messaging app with a number and, if you add one, a message already typed in. It's a common way to run "text JOIN to sign up" style signups or let people reach you quickly.</p>
+      <p>As with email, nothing is sent until the person scanning taps Send, and their normal carrier messaging rates apply. The phone number is readable by anyone who scans the code.</p>
+    </div>
+
+    <div class="tab-panel" id="phonePanel" role="tabpanel" aria-labelledby="phoneTab" tabindex="0" hidden>
+      <p>Phone Call mode encodes a phone number. Scanning it opens the dialer with the number filled in.</p>
+      <p>It doesn't place the call on its own &ndash; the person still has to tap Call. And like every static code here, the number is part of the code, so a new number means a new code.</p>
+    </div>
+
+    <div class="tab-panel" id="geoPanel" role="tabpanel" aria-labelledby="geoTab" tabindex="0" hidden>
+      <p>Map Location mode encodes a latitude and longitude using the standard "geo" format, and scanning it opens that spot in a maps app. It takes coordinates rather than a street address because that's what the format holds &ndash; and it lets you point to places without an address, like a trailhead or a park entrance.</p>
+      <p>To be upfront: Android phones (or other Android devices) handle these well, but iPhones are inconsistent &ndash; some just show the coordinates as text instead of opening Maps. If it has to work on every phone, paste a Google Maps or Apple Maps link into URL mode instead.</p>
+    </div>
   </section>
 </main>
 
@@ -62,7 +105,7 @@
   <p>&copy; 2026 William, <a href="https://websweetweb.us">websweetweb.us</a></p>
 </footer>
 
-<script src="./scripts/nav.js?v=20260917"></script>
-<script src="./scripts/about.js?v=20260917"></script>
+<script src="./scripts/nav.js?v=20261214f"></script>
+<script src="./scripts/about.js?v=20261214f"></script>
 </body>
 </html>
