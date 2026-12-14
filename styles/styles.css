@@ -8,12 +8,18 @@
  */
 
 :root {
+  /* Body text uses each device's own UI font (San Francisco on Apple,
+     Segoe UI on Windows, Roboto on Android): nothing to download. */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Headings use the "Industrial" stack (modernfontstacks.com): Bahnschrift on
+     Windows, DIN Alternate on Apple, Roboto on Android. Also nothing to download. */
+  --font-heading: Bahnschrift, 'DIN Alternate', 'Franklin Gothic Medium', 'Nimbus Sans Narrow', sans-serif-condensed, sans-serif;
   --bg: #F3F4F9;
   --surface: #FFFFFF;
   --border: #DEE1EA;
   --text: #1B1E2B;
   --text-dim: #5B5F73;
-  --text-faint: #7A7E93;
+  --text-faint: #696D82; /* 4.65:1 on --bg, 5.11:1 on --surface (WCAG AA needs 4.5) */
   --primary: #4F46E5;
   --primary-hover: #4338CA;
   --primary-contrast: #FFFFFF;
@@ -39,13 +45,13 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   min-height: 100vh;
   line-height: 1.5;
 }
 
 h1, h2, legend {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-heading);
 }
 
 /* Keyboard-focus ring, consistent across all interactive elements */
@@ -53,10 +59,15 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+input[type="date"]:focus,
+input[type="date"]:focus-within {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+/* Date inputs: Chrome moves focus into the inner month/day/year segments
+   and the calendar button, where :focus-visible doesn't match the input
+   itself; :focus / :focus-within keep the ring showing for all of them. */
 
 .skip-link {
   position: absolute;
@@ -112,7 +123,7 @@ textarea:focus-visible {
 
 .nav-brand {
   color: #fff;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-heading);
   font-weight: 700;
   font-size: 1.15rem;
   text-decoration: none;
@@ -208,7 +219,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-heading);
   font-weight: 700;
   font-size: 1.5rem;
 }
@@ -235,7 +246,7 @@ textarea:focus-visible {
 
 .page-header h1 {
   margin: 0;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-heading);
   font-weight: 700;
   font-size: 1.5rem;
 }
@@ -344,7 +355,7 @@ main {
 }
 
 .info-section h3 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-heading);
   margin: 1.25rem 0 0.35rem;
   font-size: 1rem;
 }
@@ -512,6 +523,8 @@ fieldset.field > legend {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  min-width: 24px;  /* WCAG 2.5.8 minimum target size */
+  min-height: 24px;
   border: none;
   background: none;
   padding: 0;
@@ -542,12 +555,34 @@ fieldset.field > legend {
   z-index: 10;
 }
 
+/* Invisible strip covering the gap between tooltip and icon, so the pointer
+   can travel from one to the other without the tooltip closing. */
+.tooltip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 0.5rem;
+}
+
+/* WCAG 1.4.13: shows on hover, keyboard focus or tap; stays open while the
+   pointer is over the tooltip itself; Esc closes it (scripts.js adds
+   .tooltip-dismissed to the .label-row). */
 .info-icon:hover + .tooltip,
-.info-icon:focus-visible + .tooltip {
+.info-icon:focus + .tooltip,
+.tooltip:hover {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
   transition-delay: 0s;
+  pointer-events: auto;
+}
+
+.label-row.tooltip-dismissed .tooltip {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 fieldset.field {
@@ -651,12 +686,14 @@ input[aria-invalid="true"] {
 .checkbox-field {
   flex-direction: row;
   align-items: center;
+  min-height: 24px;
   gap: 0.55rem;
 }
 
 .checkbox-field input[type="checkbox"] {
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 1.25rem;  /* with the 24px row below, meets WCAG 2.5.8 target size */
+  height: 1.25rem;
+  margin: 2px;
   accent-color: var(--primary);
 }
 

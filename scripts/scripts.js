@@ -97,9 +97,9 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
     },
     wifi: {
       tagline: 'Offers to join the network.',
-      heading: 'Wi-Fi Details',
+      heading: 'Wi–Fi Details',
       intro: 'Enter your network details, then generate a QR code guests can scan to join without typing the password.',
-      caption: 'Scan with a phone camera to join this Wi-Fi network.',
+      caption: 'Scan with a phone camera to join this Wi–Fi network.',
       build: buildWifi
     },
     vcard: {
@@ -199,6 +199,22 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
   wifiSecuritySelect.addEventListener('change', updateWifiPasswordVisibility);
   updateWifiPasswordVisibility();
+
+  // WCAG 1.4.13: Esc hides any open help tooltip without moving focus or
+  // the pointer. It can reopen once the pointer leaves or focus moves on.
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var rows = document.querySelectorAll('.label-row');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.add('tooltip-dismissed');
+  });
+  var labelRows = document.querySelectorAll('.label-row');
+  for (var lr = 0; lr < labelRows.length; lr++) {
+    (function (row) {
+      var reset = function () { row.classList.remove('tooltip-dismissed'); };
+      row.addEventListener('mouseleave', reset);
+      row.addEventListener('focusout', reset);
+    })(labelRows[lr]);
+  }
 
   function updateWifiPasswordVisibility() {
     wifiPasswordGroup.hidden = wifiSecuritySelect.value === 'nopass';
@@ -433,8 +449,8 @@ qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
     return {
       payload: payload,
-      alt: 'QR code that joins the Wi-Fi network ' + ssid + ' when scanned',
-      title: 'Join Wi-Fi: ' + ssid,
+      alt: 'QR code that joins the Wi–Fi network ' + ssid + ' when scanned',
+      title: 'Join Wi–Fi: ' + ssid,
       slug: 'wifi-' + ssid
     };
   }
