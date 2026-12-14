@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#4F46E5"/>
+  <g fill="#FFFFFF">
+    <path d="M10 10h18v18H10zM15 15v8h8v-8z" fill-rule="evenodd"/>
+    <path d="M36 10h18v18H36zM41 15v8h8v-8z" fill-rule="evenodd"/>
+    <path d="M10 36h18v18H10zM15 41v8h8v-8z" fill-rule="evenodd"/>
+    <rect x="36" y="36" width="7" height="7"/>
+    <rect x="47" y="36" width="7" height="7"/>
+    <rect x="41.5" y="41.5" width="7" height="7"/>
+    <rect x="36" y="47" width="7" height="7"/>
+    <rect x="47" y="47" width="7" height="7"/>
+  </g>
+</svg>

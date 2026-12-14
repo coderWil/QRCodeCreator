@@ -207,6 +207,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  margin: 0;
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   font-size: 1.5rem;
@@ -323,6 +324,57 @@ main {
   margin: 0 auto;
 }
 
+/* Explanatory text and FAQ below the generator on the home page. */
+.info-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.75rem;
+  margin-top: 1.5rem;
+}
+
+.info-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.info-section h2:not(:first-child) {
+  margin-top: 2rem;
+}
+
+.info-section h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.info-section p,
+.info-section li {
+  color: var(--text-dim);
+}
+
+.info-section p {
+  margin: 0 0 1rem;
+}
+
+.info-section h3 + p {
+  margin-bottom: 0;
+}
+
+.info-section ul {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.info-section li + li {
+  margin-top: 0.35rem;
+}
+
+.info-section a {
+  color: var(--primary);
+}
+
 .content-card h1 {
   margin: 0 0 1rem;
   font-size: 1.4rem;
@@ -410,7 +462,7 @@ main {
   accent-color: var(--primary);
 }
 
-.form-card h1 {
+.form-card h2 {
   margin: 0 0 0.35rem;
   font-size: 1.4rem;
 }

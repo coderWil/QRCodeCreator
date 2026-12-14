@@ -31,5 +31,23 @@
       tab.tabIndex = isSelected ? 0 : -1;
       document.getElementById(tab.getAttribute('aria-controls')).hidden = !isSelected;
     });
+
+    // Keep the address bar in step (about.html#wifi etc.) so a tab can be
+    // linked to directly, without adding a history entry per click.
+    var key = selectedTab.id.replace(/Tab$/, '');
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', '#' + key);
+    }
   }
+
+  // Opens the tab named in the URL hash, e.g. about.html#wifi -> #wifiTab.
+  // The home page's "QR code types" list links here this way.
+  function selectTabFromHash() {
+    var key = window.location.hash.replace(/^#/, '');
+    var tab = key && document.getElementById(key + 'Tab');
+    if (tab && tabs.indexOf(tab) !== -1) selectTab(tab);
+  }
+
+  selectTabFromHash();
+  window.addEventListener('hashchange', selectTabFromHash);
 })();

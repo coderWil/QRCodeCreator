@@ -1,14 +1,63 @@
-(<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Event QR Code Creator</title>
-<meta name="description" content="Create a QR code for your event that lets anyone add it straight to their calendar with a scan.">
+<title>Free Static QR Code Generator &ndash; No Sign-Up, Never Expires</title>
+<meta name="description" content="Make free QR codes for websites, Wi-Fi, contacts, events, email, texts and more. Static codes that never expire, with no tracking and no account.">
+<link rel="canonical" href="https://qr.websweetweb.us/">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="theme-color" content="#4F46E5">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free Static QR Code Generator">
+<meta property="og:title" content="Free Static QR Code Generator &ndash; No Sign-Up, Never Expires">
+<meta property="og:description" content="Make free QR codes for websites, Wi-Fi, contacts, events, email, texts and more. Static codes that never expire, with no tracking and no account.">
+<meta property="og:url" content="https://qr.websweetweb.us/">
+<meta property="og:image" content="https://qr.websweetweb.us/images/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Free Static QR Code Generator &ndash; no sign-up, never expires">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Free Static QR Code Generator",
+  "url": "https://qr.websweetweb.us/",
+  "description": "Make free static QR codes for websites, Wi-Fi, contacts, events, email, text messages, phone calls, map locations and plain text. The codes never expire, nothing is tracked, and no account is needed.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Event (add to calendar) QR codes",
+    "Website, app store, social and payment link QR codes",
+    "Wi-Fi login QR codes",
+    "Contact card QR codes (vCard and MeCard)",
+    "Plain text QR codes",
+    "Email QR codes",
+    "Text message (SMS) QR codes",
+    "Phone call QR codes",
+    "Map location QR codes",
+    "PNG download"
+  ],
+  "creator": {
+    "@type": "Organization",
+    "name": "WebSweetWeb",
+    "url": "https://websweetweb.us"
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles/styles.css?v=20261214f">
+<link rel="stylesheet" href="./styles/styles.css?v=20261214g">
 </head>
 <body>
 
@@ -30,10 +79,10 @@
 </nav>
 
 <header class="site-header">
-  <div class="brand">
+  <h1 class="brand">
     <span class="brand-mark" aria-hidden="true">▦</span>
     <span class="brand-name">Free Static QR Code Generator</span>
-  </div>
+  </h1>
   <p class="header-tagline">Create it, Save it, Share it.</p>
 </header>
 
@@ -73,7 +122,7 @@
           </label>
         </div>
       </fieldset>
-      <h1 id="form-heading">Event Details</h1>
+      <h2 id="form-heading">Event Details</h2>
       <p class="form-intro" id="formIntro">Fill in your event, then generate a QR code anyone can scan to add it to their calendar.</p>
 
       <form id="eventForm" novalidate>
@@ -431,6 +480,46 @@
     </section>
 
   </div>
+
+  <section class="info-section" aria-labelledby="static-heading">
+    <h2 id="static-heading">What is a static QR code?</h2>
+    <p>A static QR code holds your information directly in its pattern of squares. When someone scans it, their phone (or other device) reads the website, Wi-Fi login, or contact details straight from the code &ndash; there's no server in the middle.</p>
+    <p>Many "free" QR generators make <strong>dynamic</strong> codes instead. Those point to a short link on the company's own server, which then redirects to your real content. That lets them count your scans, show ads, or switch the code off when a free trial ends.</p>
+    <p>Every code made here is static, so it:</p>
+    <ul>
+      <li><strong>Never expires.</strong> It keeps working for as long as the printed code exists.</li>
+      <li><strong>Isn't tracked.</strong> No one counts or records who scans it, including us.</li>
+      <li><strong>Needs no account.</strong> No sign-up, no email address, no watermark, no limits.</li>
+    </ul>
+    <p>The tradeoff is that a static code can't be changed after it's printed. If your website address or Wi-Fi password changes, make a new code.</p>
+
+    <h2>QR code types you can make</h2>
+    <ul class="type-links">
+      <li><a href="./about.html#event">Event</a> &ndash; adds the event to the scanner's calendar.</li>
+      <li><a href="./about.html#website">URL</a> &ndash; opens a website, app store page, social profile, or payment link.</li>
+      <li><a href="./about.html#wifi">Wi-Fi login</a> &ndash; joins your network without typing the password.</li>
+      <li><a href="./about.html#contact">Contact card</a> &ndash; saves your details as a new contact (vCard or MeCard).</li>
+      <li><a href="./about.html#text">Plain text</a> &ndash; shows a short message.</li>
+      <li><a href="./about.html#email">Email</a> &ndash; opens a new email, already filled in.</li>
+      <li><a href="./about.html#sms">Text message</a> &ndash; opens a new text, already filled in.</li>
+      <li><a href="./about.html#phone">Phone call</a> &ndash; opens the dialer with your number.</li>
+      <li><a href="./about.html#geo">Map location</a> &ndash; opens a spot in a maps app.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Do these QR codes expire?</h3>
+    <p>No. The information is stored in the code itself, so there's nothing to expire or shut down.</p>
+    <h3>Is it really free?</h3>
+    <p>Yes. There's no sign-up, no paid tier, no watermark, and no limit on how many codes you make.</p>
+    <h3>Is my information sent anywhere?</h3>
+    <p>No. Codes are built entirely in your browser. What you type, including Wi-Fi passwords, never leaves your device while you make the code. Keep in mind that anyone who scans the finished code can read what's in it.</p>
+    <h3>Can I see how many times my code was scanned?</h3>
+    <p>No. Static codes have no server in the middle, so there's nothing that could count scans. That's the privacy upside.</p>
+    <h3>Can I change where the code goes after I print it?</h3>
+    <p>No. Because the content is part of the pattern, changing it means making and printing a new code.</p>
+    <h3>How big should I print it?</h3>
+    <p>At least 2 cm (about &frac34; inch) wide for something scanned up close, like a business card. Go bigger for codes holding a lot of text, and for posters scanned from across a room. Keep the white border around the code &ndash; scanners need it.</p>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -438,8 +527,8 @@
   <p>&copy; 2026 William, <a href="https://websweetweb.us">websweetweb.us</a></p>
 </footer>
 
-<script src="./scripts/nav.js?v=20261214f"></script>
-<script src="./scripts/qrcode.js?v=20261214f"></script>
-<script src="./scripts/scripts.js?v=20261214f"></script>
+<script src="./scripts/nav.js?v=20261214g"></script>
+<script src="./scripts/qrcode.js?v=20261214g"></script>
+<script src="./scripts/scripts.js?v=20261214g"></script>
 </body>
 </html>
